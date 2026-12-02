@@ -63,3 +63,5 @@ reason-code 通道,只能靠断开连接来丢弃。)示例见 `examples/aedes-s
 ## 文档
 
 - [快速开始](https://mqttkit.keyp.dev/zh/getting-started) · [Aedes 适配器](https://mqttkit.keyp.dev/zh/aedes)
+
+[连接管理 / Connection management](../../docs/zh/connections.md)：`getConnections`、`disconnect`、`disconnectConnections`、`onAuthorizeDelivery`。

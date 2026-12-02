@@ -1,3 +1,4 @@
+import { UnsupportedCapabilityError, type ConnectionFilter, type DeliveryCheckInput, type MqttConnection } from './broker.js'
 import type {
   BrokerMessage,
   MqttBrokerAdapter,
@@ -32,6 +33,7 @@ import { isStandardSchema, type SchemaProvider, wrapSchemaProvider } from './sta
 export type ListenOptions = Record<string, unknown>
 
 export class MqttApp<TState extends MqttAppState = MqttAppState> {
+  private readonly deliveryChecks: Array<(input: DeliveryCheckInput<TState['principal']>) => boolean> = []
   private readonly routes: TopicRoute<TState>[] = []
   private readonly middleware: MqttMiddleware<TState>[] = []
   private readonly setupTasks: Array<void | Promise<void>> = []
@@ -173,21 +175,65 @@ export class MqttApp<TState extends MqttAppState = MqttAppState> {
     return this
   }
 
+  /** Snapshot of local authenticated connections; filters run against snapshots. */
+  getConnections(filter?: ConnectionFilter<TState['principal']>): MqttConnection<TState['principal']>[] {
+    const broker = this.requireBroker()
+    if (!broker.getConnections) throw new UnsupportedCapabilityError('connection queries')
+    const connections = broker.getConnections()
+    return filter ? connections.filter(filter) : connections
+  }
+
+  /** Idempotent: false means that exact connection has already gone away. */
+  async disconnect(connectionId: string): Promise<boolean> {
+    const broker = this.requireBroker()
+    if (!broker.disconnect) throw new UnsupportedCapabilityError('active disconnect')
+    return broker.disconnect(connectionId)
+  }
+
+  async disconnectConnections(filter?: ConnectionFilter<TState['principal']>): Promise<number> {
+    const results = await Promise.all(this.getConnections(filter).map(c => this.disconnect(c.id)))
+    return results.filter(Boolean).length
+  }
+
+  /** Use a synchronous local ACL snapshot; async lookups belong in application inspection tasks. */
+  onAuthorizeDelivery(check: (input: DeliveryCheckInput<TState['principal']>) => boolean): this {
+    if (this.brokerAdapter && !this.brokerAdapter.supportsDeliveryAuthorization) {
+      throw new UnsupportedCapabilityError('delivery authorization')
+    }
+    this.deliveryChecks.push(check)
+    return this
+  }
+
   async listen(options: ListenOptions = {}): Promise<void> {
     await this.ready()
     const broker = this.requireBroker()
 
-    await broker.start({
-      listen: options,
-      dispatch: (message) => this.dispatch(message),
-      canSubscribe: (input) => this.canSubscribe(input),
-      emit: async (eventName, event) => {
-        await this.emit(eventName as MqttEventName, event as MqttEvent<TState['principal']>)
-      },
-    })
+    if (this.deliveryChecks.length && !broker.supportsDeliveryAuthorization) {
+      throw new UnsupportedCapabilityError('delivery authorization')
+    }
+    try {
+      await broker.start({
+        authorizeDelivery: input => {
+          try { return this.deliveryChecks.every(check => check(input) === true) }
+          catch { return false }
+        },
+        listen: options,
+        dispatch: (message) => this.dispatch(message),
+        canSubscribe: (input) => this.canSubscribe(input),
+        emit: async (eventName, event) => {
+          await this.emit(eventName as MqttEventName, event as MqttEvent<TState['principal']>)
+        },
+      })
 
-    for (const hook of this.startHooks) {
-      await hook()
+      for (const hook of this.startHooks) {
+        await hook()
+      }
+    } catch (error) {
+      try { await this.stop({ drain: false }) }
+      catch (cleanupError) {
+        throw new AggregateError([error, cleanupError], error instanceof Error ? error.message : 'MqttApp startup failed', { cause: error })
+      }
+      throw error
     }
   }
 
@@ -217,12 +263,13 @@ export class MqttApp<TState extends MqttAppState = MqttAppState> {
       }
     }
 
+    const errors: unknown[] = []
     for (const hook of [...this.stopHooks].reverse()) {
-      await hook()
+      try { await hook() } catch (error) { errors.push(error) }
     }
-
     this.rpc.cancelAll('MqttApp is stopping')
-    if (this.brokerAdapter) await this.brokerAdapter.stop()
+    try { await this.brokerAdapter?.stop() } catch (error) { errors.push(error) }
+    if (errors.length) throw new AggregateError(errors, 'MqttApp shutdown failed')
   }
 
   /** Number of inbound dispatches currently mid-flight, summed across routes. */

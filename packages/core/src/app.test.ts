@@ -402,3 +402,35 @@ describe('MqttApp + router().topic()', () => {
     expect(called).toBe(true)
   })
 })
+
+test('unsupported management and delivery capabilities fail explicitly', async () => {
+  const app = new MqttApp().broker(new TestBroker())
+  expect(() => app.getConnections()).toThrow('does not support')
+  await expect(app.disconnect('missing')).rejects.toThrow('does not support')
+  expect(() => app.onAuthorizeDelivery(() => true)).toThrow('delivery authorization')
+  const configuredFirst = new MqttApp().onAuthorizeDelivery(() => true).broker(new TestBroker())
+  await expect(configuredFirst.listen()).rejects.toThrow('delivery authorization')
+})
+
+test('stop still runs remaining hooks and closes broker when a source cleanup fails', async () => {
+  const calls: string[] = []
+  const broker = new TestBroker()
+  broker.stop = () => { calls.push('broker') }
+  const app = new MqttApp().broker(broker)
+    .onStop(() => { calls.push('first') })
+    .onStop(() => { calls.push('second'); throw new Error('source cleanup') })
+  await app.listen()
+  await expect(app.stop()).rejects.toThrow('shutdown failed')
+  expect(calls).toEqual(['second', 'first', 'broker'])
+})
+
+test('failed consumer startup runs stop hooks and releases broker', async () => {
+  const calls: string[] = []
+  const broker = new TestBroker()
+  broker.stop = () => { calls.push('broker') }
+  const app = new MqttApp().broker(broker)
+    .onStart(() => { throw new Error('consumer start failed') })
+    .onStop(() => { calls.push('source') })
+  await expect(app.listen()).rejects.toThrow('consumer start failed')
+  expect(calls).toEqual(['source', 'broker'])
+})

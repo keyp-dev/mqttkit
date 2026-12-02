@@ -1,6 +1,6 @@
 {
   "name": "@mqttkit/aedes",
-  "version": "0.3.0-beta.0",
+  "version": "0.3.0-beta.1",
   "type": "module",
   "description": "Aedes TCP and MQTT-over-WebSocket adapter for mqttkit.",
   "license": "MIT",
@@ -55,7 +55,7 @@
     "typescript": "^5.9.3"
   },
   "peerDependencies": {
-    "@mqttkit/core": "^0.2.0",
+    "@mqttkit/core": "^0.2.3",
     "aedes": ">=2.0.0-beta.1 <3"
   }
 }

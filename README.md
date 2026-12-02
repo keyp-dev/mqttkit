@@ -14,7 +14,7 @@ Full documentation: **<https://mqttkit.keyp.dev>** ([简体中文](https://mqttk
 - `router().topic()` declares MQTT topic routes with publish / subscribe policies.
 - Topic params (`devices/:uid/events`), payload validation via any [Standard Schema](https://standardschema.dev/) validator, and injected services on `ctx`.
 - MQTT 5 RPC with `app.request()` and `ctx.reply()`.
-- MQTT 5 shared subscriptions (`$share/<group>/<filter>`) for multi-instance fan-out.
+- Shared subscription policy parsing; the bundled Aedes broker does not support shared delivery.
 - Per-route `timeout` and `concurrency` guards surface as `onError` phases.
 - `app.onMetric()` emits structured per-dispatch / per-publish events for Prometheus / OpenTelemetry.
 - `app.on()` observes broker lifecycle events; `app.publish()` lets workers push messages.
@@ -179,3 +179,5 @@ bun run publish:core
 # Bypass the check (rarely needed)
 node scripts/publish.mjs --force
 ```
+
+See [connection management](docs/connections.md) for connection queries, bulk disconnects, identity expiry and delivery revocation.

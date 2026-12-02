@@ -17,7 +17,7 @@ afterEach(async () => {
 
 describe('@mqttkit/aedes', () => {
   test('mqtt.js TCP client publish 会进入 mqttkit route 并提取 params', async () => {
-    const adapter = new AedesBrokerAdapter({ tcp: { port: 0 }, ws: false })
+    const adapter = new AedesBrokerAdapter<{ kind: string }>({ tcp: { port: 0 }, ws: false })
     let seen: { uid: string; payload: string; principal?: unknown } | undefined
 
     const app = new MqttApp<{ principal?: { kind: string }; services?: Record<string, unknown> }>()
@@ -285,9 +285,11 @@ describe('@mqttkit/aedes', () => {
   test('mqtt.js 可以通过标准 MQTT-over-WebSocket 使用同一个 router', async () => {
     const adapter = new AedesBrokerAdapter({ tcp: false, ws: { port: 0, path: '/mqtt' } })
     let payload: string | undefined
+    const connections: Array<{ protocolVersion: number; transport: string }> = []
     const app = new MqttApp()
+      .on('clientReady', () => { connections.push(...app.getConnections()) })
       .use({ setup: (app) => { app.broker(adapter) } })
-      .use(router().topic('devices/:uid/events', { onMessage: (ctx) => { payload = ctx.payload.toString() } }))
+      .use(router().topic('devices/:uid/events', { subscribe: true, onMessage: (ctx) => { payload = ctx.payload.toString() } }))
 
     await app.listen()
     cleanup.push(() => stopApp(app))
@@ -296,6 +298,10 @@ describe('@mqttkit/aedes', () => {
     await waitFor(() => payload !== undefined)
 
     expect(payload).toBe('from-ws')
+    await publishWithNodeMqtt(`ws://127.0.0.1:${adapter.getWebSocketAddress()?.port}/mqtt`, 'devices/ws/events', 'from-ws-v5', 5)
+    await waitFor(() => payload === 'from-ws-v5')
+    expect(payload).toBe('from-ws-v5')
+    expect(connections.map(c => [c.protocolVersion, c.transport])).toEqual([[4, 'websocket'], [5, 'websocket']])
   })
 })
 
@@ -336,19 +342,17 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
   ])
 }
 
-async function publishWithNodeMqtt(url: string, topic: string, payload: string): Promise<void> {
+async function publishWithNodeMqtt(url: string, topic: string, payload: string, protocolVersion: 4 | 5 = 4): Promise<void> {
   const script = `
     const mqtt = require('mqtt')
-    const client = mqtt.connect(${JSON.stringify(url)}, { clientId: 'node-ws-client', reconnectPeriod: 0 })
+    const client = mqtt.connect(${JSON.stringify(url)}, { clientId: 'node-ws-client', reconnectPeriod: 0, protocolVersion: ${protocolVersion} })
     client.on('connect', async () => {
-      client.publish(${JSON.stringify(topic)}, ${JSON.stringify(payload)}, { qos: 0 }, (error) => {
-        if (error) {
-          console.error(error)
-          process.exit(1)
-          return
-        }
+      await client.subscribeAsync(${JSON.stringify(topic)}, { qos: 1 })
+      client.once('message', (topic, payload, packet) => {
+        if (packet.qos !== 1 || payload.toString() !== ${JSON.stringify(payload)}) process.exit(2)
         client.end(false, () => process.exit(0))
       })
+      await client.publishAsync(${JSON.stringify(topic)}, ${JSON.stringify(payload)}, { qos: 1 })
     })
     client.on('error', (error) => {
       console.error(error)

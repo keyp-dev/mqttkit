@@ -1,4 +1,5 @@
 export type MqttEventName =
+  | 'authenticated'
   | 'client'
   | 'clientReady'
   | 'clientDisconnect'
@@ -14,6 +15,7 @@ export type MqttEventName =
 
 export type MqttEvent<TPrincipal = unknown> = {
   type: MqttEventName
+  connectionId?: string
   clientId?: string
   topic?: string
   pattern?: string

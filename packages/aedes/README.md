@@ -66,3 +66,5 @@ disconnecting.) See `examples/aedes-schema-reject`.
 ## Docs
 
 - [Getting Started](https://mqttkit.keyp.dev/getting-started) · [Aedes adapter](https://mqttkit.keyp.dev/aedes)
+
+[连接管理 / Connection management](../../docs/connections.md)：`getConnections`、`disconnect`、`disconnectConnections`、`onAuthorizeDelivery`。
