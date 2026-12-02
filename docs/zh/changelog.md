@@ -10,6 +10,28 @@ aside: false
 
 格式大致基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/)。
 
+## 待发布 — 连接管理与投递授权
+
+### 新增 — `@mqttkit/core` 0.2.3
+
+- 通过 `app.getConnections()`、`app.disconnect()` 和
+  `app.disconnectConnections()` 查询或断开本地连接。即使客户端复用 MQTT
+  客户端 ID，也可以用 `connectionId` 定位具体连接。
+- 在支持的适配器上，可用 `app.onAuthorizeDelivery()` 注册同步策略，在每次投递时检查
+  权限，已有订阅也适用。详见[连接管理与持续授权](./connections)。
+
+### 变更 — `@mqttkit/aedes` 0.3.0-beta.1
+
+- 新增 `authenticateConnection`，可提供身份、过期时间和元数据。Aedes 在发布、订阅和
+  投递时检查身份是否过期。投递授权也覆盖保留消息和恢复会话时的离线消息。
+- Broker 默认最多允许 128 条发布等待完成。可用 `maxPendingPublishes` 调整上限，
+  超出上限的发布会被拒绝。
+- 要求 `@mqttkit/core ^0.2.3`。该 beta 版本计划发布到 npm 的 `next` 标签。
+
+### 修复 — `@mqttkit/core` 0.2.3
+
+- 消费者启动失败时，执行关闭钩子并关闭 broker。某个关闭钩子出错后，继续执行其余清理。
+
 ## 2026-07-27 — aedes 2.x / MQTT 5 拒绝回执
 
 `@mqttkit/aedes@0.3.0-beta.0`(预发布,`next` dist-tag ——

@@ -1,5 +1,8 @@
 # Connections and continuous authorization
 
+The Aedes examples on this page target `@mqttkit/core` 0.2.3 and
+`@mqttkit/aedes` 0.3.0-beta.1.
+
 Use `app.getConnections(filter?)`, `await app.disconnect(connectionId)` and
 `await app.disconnectConnections(filter?)` to manage local authenticated connections.
 Connection IDs identify a transport instance; clientId can be reused. Filters receive

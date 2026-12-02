@@ -4,8 +4,10 @@ mqttkit 用 `MqttApp`、有序 `use()` middleware 和 `router().topic()` 组织 
 
 ## 安装
 
+以下命令适用于本轮版本发布后。
+
 ```bash
-bun add @mqttkit/core @mqttkit/aedes aedes
+bun add @mqttkit/core@0.2.3 @mqttkit/aedes@0.3.0-beta.1 aedes@2.0.0-beta.1
 ```
 
 ## 创建应用

@@ -8,8 +8,10 @@ Full documentation: **<https://mqttkit.keyp.dev>**.
 
 ## Install
 
+Run this command once these versions are available on npm.
+
 ```bash
-bun add @mqttkit/core @mqttkit/aedes aedes@2
+bun add @mqttkit/core@0.2.3 @mqttkit/aedes@0.3.0-beta.1 aedes@2.0.0-beta.1
 ```
 
 > **aedes 2.x required.** This adapter targets aedes `>=2.0.0-beta.1` (ESM-only,

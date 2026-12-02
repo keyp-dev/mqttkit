@@ -1,5 +1,7 @@
 # 连接管理与持续授权
 
+本页的 Aedes 示例适用于 `@mqttkit/core` 0.2.3 和 `@mqttkit/aedes` 0.3.0-beta.1。
+
 应用通过 `MqttApp` 操作本节点连接，不需要访问 Aedes Client。认证 principal、metadata 应只包含可公开的身份数据，不要返回密码、token、原始认证响应或 SDK 对象。连接快照不包含 CONNECT packet、username、password 或底层 Client；principal/metadata 使用结构化克隆，必须能被 `structuredClone` 处理。
 
 ## 公开 API
