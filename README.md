@@ -23,8 +23,6 @@ Full documentation: **<https://mqttkit.keyp.dev>** ([简体中文](https://mqttk
 
 ## Installation
 
-Run this command once these versions are available on npm.
-
 ```bash
 bun add @mqttkit/core@0.2.3 @mqttkit/aedes@0.3.0-beta.1 aedes@2.0.0-beta.1
 ```

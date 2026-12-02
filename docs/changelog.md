@@ -12,7 +12,7 @@ together stay readable.
 
 The format is loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased — Connection management and delivery authorization
+## 2026-12-02 — Connection management and delivery authorization
 
 ### Added — `@mqttkit/core` 0.2.3
 
@@ -30,7 +30,7 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/).
   also covers retained messages and restored offline messages.
 - Limit pending broker publishes to 128 by default. Configure the limit with
   `maxPendingPublishes`. Publishes above the limit are rejected.
-- Require `@mqttkit/core ^0.2.3`. This beta is slated for the npm `next` tag.
+- Require `@mqttkit/core ^0.2.3`. This beta was published under the npm `next` tag.
 
 ### Fixed — `@mqttkit/core` 0.2.3
 

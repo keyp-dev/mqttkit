@@ -23,8 +23,6 @@ mqttkit 不重新实现 MQTT 协议。CONNECT、SUBSCRIBE、PUBLISH、QoS、reta
 
 ## 安装
 
-以下命令适用于本轮版本发布后。
-
 ```bash
 bun add @mqttkit/core@0.2.3 @mqttkit/aedes@0.3.0-beta.1 aedes@2.0.0-beta.1
 ```

@@ -8,8 +8,6 @@ mqttkit 的 Aedes adapter。把 `MqttApp` 接到 MQTT TCP 和 MQTT-over-WebSocke
 
 ## 安装
 
-以下命令适用于本轮版本发布后。
-
 ```bash
 bun add @mqttkit/core@0.2.3 @mqttkit/aedes@0.3.0-beta.1 aedes@2.0.0-beta.1
 ```

@@ -10,7 +10,7 @@ aside: false
 
 格式大致基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/)。
 
-## 待发布 — 连接管理与投递授权
+## 2026-12-02 — 连接管理与投递授权
 
 ### 新增 — `@mqttkit/core` 0.2.3
 
@@ -26,7 +26,7 @@ aside: false
   投递时检查身份是否过期。投递授权也覆盖保留消息和恢复会话时的离线消息。
 - Broker 默认最多允许 128 条发布等待完成。可用 `maxPendingPublishes` 调整上限，
   超出上限的发布会被拒绝。
-- 要求 `@mqttkit/core ^0.2.3`。该 beta 版本计划发布到 npm 的 `next` 标签。
+- 要求 `@mqttkit/core ^0.2.3`。该 beta 版本已发布到 npm 的 `next` 标签。
 
 ### 修复 — `@mqttkit/core` 0.2.3
 
