@@ -1,6 +1,8 @@
 # Shared Subscriptions
 
-mqttkit recognises MQTT 5 shared subscriptions (`$share/<group>/<filter>`) at the policy layer. The broker (Aedes) handles fan-out and group-level load balancing; mqttkit decodes the prefix, matches the route against the stripped filter, and exposes the share group to your subscribe policy.
+> The bundled Aedes 2.0.0-beta.1 does **not** support shared subscriptions and rejects them. The examples below describe core policy parsing and require an adapter with actual shared-delivery support. They do not describe bundled Aedes fan-out.
+
+mqttkit recognises MQTT 5 shared subscriptions (`$share/<group>/<filter>`) at the policy layer. A compatible broker must handle group-level delivery; mqttkit decodes the prefix, matches the route against the stripped filter, and exposes the share group to your subscribe policy.
 
 This lets you deploy multiple instances of an mqttkit consumer behind a single MQTT broker without any custom load-balancing logic.
 

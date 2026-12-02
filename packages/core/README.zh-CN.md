@@ -53,3 +53,5 @@ await app.listen()
 - [共享订阅](https://mqttkit.keyp.dev/zh/shared-subscriptions) · [Handler 超时与并发](https://mqttkit.keyp.dev/zh/handler-limits) · [指标](https://mqttkit.keyp.dev/zh/metrics)
 - [优雅关停](https://mqttkit.keyp.dev/zh/graceful-shutdown) · [Tracing 与 User Properties](https://mqttkit.keyp.dev/zh/tracing)
 - [测试](https://mqttkit.keyp.dev/zh/testing)
+
+[连接管理 / Connection management](../../docs/zh/connections.md)：`getConnections`、`disconnect`、`disconnectConnections`、`onAuthorizeDelivery`。

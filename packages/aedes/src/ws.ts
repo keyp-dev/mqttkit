@@ -19,9 +19,19 @@ type WebsocketStreamModule = {
 export function attachWebSocketServer(aedes: AedesInstance, server: HttpServer, path = '/'): WebSocketServer {
   const websocketStream = requireWebsocketStream()
 
-  return websocketStream.createServer({ server, path }, (stream, request) => {
+  const streams = new Set<Duplex>()
+  const ws = websocketStream.createServer({ server, path }, (stream, request) => {
+    streams.add(stream)
+    stream.once('close', () => streams.delete(stream))
     aedes.handle(stream, request)
   })
+  return {
+    close(callback) {
+      for (const stream of streams) stream.destroy()
+      streams.clear()
+      ws.close(callback)
+    },
+  }
 }
 
 function requireWebsocketStream(): WebsocketStreamModule {

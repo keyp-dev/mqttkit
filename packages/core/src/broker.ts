@@ -42,6 +42,8 @@ export type BrokerStartOptions<TPrincipal = unknown> = {
   listen?: Record<string, unknown>
   dispatch(message: BrokerMessage<TPrincipal>): Promise<boolean>
   canSubscribe(input: SubscribeCheckInput<TPrincipal>): Promise<SubscribeCheckResult>
+  /** Synchronous, fail-closed gate, including restored/queued deliveries. */
+  authorizeDelivery?(input: DeliveryCheckInput<TPrincipal>): boolean
   emit(eventName: string, event: unknown): Promise<void>
 }
 
@@ -59,7 +61,40 @@ export type SubscribeCheckResult = {
 }
 
 export interface MqttBrokerAdapter<TPrincipal = unknown> {
+  readonly supportsDeliveryAuthorization?: boolean
+  getConnections?(): MqttConnection<TPrincipal>[]
+  disconnect?(connectionId: string): Promise<boolean>
   start(options: BrokerStartOptions<TPrincipal>): Promise<void> | void
   stop(): Promise<void> | void
   publish(topic: string, payload: MqttPayload, options?: PublishOptions): Promise<PublishResult>
+}
+
+/** A safe application identity. Never put passwords or bearer tokens in principal/metadata. */
+export type ConnectionAuthentication<TPrincipal = unknown> = {
+  principal?: TPrincipal
+  /** Unix epoch milliseconds. Scheduling disconnects remains the application's responsibility. */
+  expiresAt?: number
+  metadata?: Record<string, string | number | boolean | null>
+}
+
+export type MqttConnection<TPrincipal = unknown> = ConnectionAuthentication<TPrincipal> & {
+  /** Unique per transport connection, unlike a reusable MQTT clientId. */
+  id: string
+  clientId: string
+  connectedAt: number
+  protocolVersion: number
+  transport: 'tcp' | 'websocket'
+}
+
+export type ConnectionFilter<TPrincipal = unknown> = (connection: MqttConnection<TPrincipal>) => boolean
+export type DeliveryCheckInput<TPrincipal = unknown> = {
+  connection: MqttConnection<TPrincipal>
+  topic: string
+}
+
+export class UnsupportedCapabilityError extends Error {
+  constructor(capability: string) {
+    super(`Broker adapter does not support ${capability}`)
+    this.name = 'UnsupportedCapabilityError'
+  }
 }

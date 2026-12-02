@@ -1,6 +1,6 @@
 # Kafka Bridge
 
-Bidirectional MQTT ↔ Kafka bridge. MQTT inbound events are produced to Kafka; Kafka command topics are pushed back as MQTT publishes. Uses an in-memory Kafka stub so it runs without infrastructure.
+Runnable in-memory Kafka → MQTT simulation (no Kafka SDK or broker). Demonstrates validation, topic mapping, backpressure, retries, offset handling and graceful shutdown.
 
 ```bash
 bun run --cwd examples/kafka-bridge dev

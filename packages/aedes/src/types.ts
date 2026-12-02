@@ -2,7 +2,7 @@ import type { Server as HttpServer } from 'node:http'
 import type { Server as NetServer } from 'node:net'
 import type { Aedes, AedesOptions } from 'aedes'
 import type { Client } from 'aedes'
-import type { MqttApp, MqttAppState } from '@mqttkit/core'
+import type { ConnectionAuthentication, MqttApp, MqttAppState } from '@mqttkit/core'
 
 export type AedesInstance = Aedes
 
@@ -32,6 +32,10 @@ export type AedesAdapterOptions<TPrincipal = unknown> = {
   persistence?: unknown
   tcp?: false | AedesAdapterTcpOptions
   ws?: false | AedesAdapterWsOptions
+  /** Maximum broker publishes pending callback completion; rejects excess work. Default 128. */
+  maxPendingPublishes?: number
+  /** Alternative to authenticate; both cannot be configured. Return only safe identity data. */
+  authenticateConnection?(input: AedesAuthenticateInput): ConnectionAuthentication<TPrincipal> | false | Promise<ConnectionAuthentication<TPrincipal> | false>
   authenticate?(input: AedesAuthenticateInput): TPrincipal | null | false | Promise<TPrincipal | null | false>
 }
 

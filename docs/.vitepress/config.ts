@@ -57,6 +57,7 @@ const GUIDE_SECTIONS: SidebarSection[] = [
     zh: 'Broker 适配器',
     topics: [
       { id: 'aedes', en: 'Aedes Adapter', zh: 'Aedes 适配器' },
+      { id: 'connections', en: 'Connections and Authorization', zh: '连接管理与持续授权' },
     ],
   },
   {

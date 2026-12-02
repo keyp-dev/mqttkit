@@ -1,6 +1,6 @@
 # Kafka Bridge
 
-MQTT ↔ Kafka 双向桥接。入站的 MQTT 事件 produce 到 Kafka，Kafka 命令 topic 反向 publish 回 MQTT。用内存版 Kafka stub，免装基础设施。
+Kafka → MQTT 消费流程的可运行内存模拟（不连接 Kafka、无 Kafka SDK）。演示校验、Topic 映射、发布背压、重试、偏移提交和优雅停止。
 
 ```bash
 bun run --cwd examples/kafka-bridge dev

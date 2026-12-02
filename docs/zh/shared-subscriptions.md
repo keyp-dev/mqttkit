@@ -1,6 +1,8 @@
 # 共享订阅
 
-mqttkit 在策略层识别 MQTT 5 共享订阅（`$share/<group>/<filter>`）。Broker（Aedes）负责扇出和组内负载均衡；mqttkit 剥离 `$share/<group>/` 前缀后，用真正的 topic filter 去匹配路由，并把 group 透出给订阅策略。
+> 内置 Aedes 2.0.0-beta.1 **不支持共享订阅**并会拒绝请求。以下示例说明核心 policy 解析能力，需要另行实现真正支持共享投递的适配器，不能用于宣称内置 Aedes 支持分组分发。
+
+mqttkit 在策略层识别 MQTT 5 共享订阅（`$share/<group>/<filter>`）。支持该功能的 Broker 需负责组内分发；mqttkit 剥离 `$share/<group>/` 前缀后，用真正的 topic filter 去匹配路由，并把 group 透出给订阅策略。
 
 这让你在同一个 MQTT broker 后面部署多副本 mqttkit consumer 不需要任何自定义负载均衡逻辑。
 

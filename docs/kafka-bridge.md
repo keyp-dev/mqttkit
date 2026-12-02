@@ -71,4 +71,40 @@ See `examples/kafka-bridge`:
 bun run --cwd examples/kafka-bridge dev
 ```
 
-The example simulates one Kafka command every 10 seconds and prints `mqtt client received` in the console.
+The example is an in-memory simulation; it prints simulated commits and MQTT deliveries.
+
+## Completion, failure and backpressure
+
+`await app.publish()` resolves when the adapter's broker publish callback completes.
+It means local broker processing has completed, including persistence/fan-out work covered
+by that callback. It does not guarantee a subscriber exists, all clients PUBACKed, or
+client business processing succeeded. A rejection can occur after partial fan-out; retries
+can duplicate messages. Carry command IDs and use application acknowledgements if needed.
+
+Schema/hook errors and broker callback errors reject the promise. The Aedes adapter rejects
+publishes outside its running lifecycle and rejects overload beyond `maxPendingPublishes`
+(default 128). Await publishes serially or bound concurrency; this is a pending-callback cap,
+not a bound on broker persistence, socket buffers, Kafka backlog or downstream clients.
+
+Start consumer tasks from onStart without awaiting their entire lifetime. OnStop cancels
+intake and awaits the task before the broker closes; hooks run in reverse registration order.
+Cleanup continues through failing hooks and then reports AggregateError. There is no automatic
+Kafka offset management, background consumer supervisor or end-to-end delivery transaction.
+
+The current example is an explicitly labelled **in-memory simulation**, with no Kafka SDK
+or Kafka broker connection. It emits two valid commands and a poison record, validates the
+key and JSON, maps keys to MQTT topics, retries publishes twice, and advances its simulated
+offset only after processing. Poison records are explicitly discarded; replace this with
+awaited durable dead-letter storage in production. A real SDK consumer should await the same
+handler, commit only after success, stop polling on shutdown and await its in-flight task.
+Never commit on exhausted publish retries; redelivery must be idempotent.
+
+```bash
+bun run examples/kafka-bridge/src/index.ts --once
+SIMULATE_PUBLISH_FAILURES=1 bun run examples/kafka-bridge/src/index.ts --once
+# Three failures exhaust retries: exits nonzero, no offset commit for that record.
+SIMULATE_PUBLISH_FAILURES=3 bun run examples/kafka-bridge/src/index.ts --once
+```
+
+Without --once, the simulation remains running after its finite records until SIGINT/SIGTERM.
+This verifies framework integration, not Kafka SDK compatibility or production Kafka delivery.
